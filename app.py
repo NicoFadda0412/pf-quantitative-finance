@@ -38,9 +38,25 @@ fecha_fin = st.sidebar.date_input("Fecha Fin", value = date.today())
 descargar = st.sidebar.button("Descargar datos")
 if not descargar:
     st.info("Configura la cartera antes de descargar")
+    st.stop()
 
 # Descargar información desde Yahoo Finance
 datos = yf.download (tickers, start = fecha_inicio, end = fecha_fin, auto_adjust = False)
 if datos.empty:
     st.warning("No hay fechas con precios disponibles")
     st.stop()
+
+precios = datos["Close"][tickers].dropna()
+if precios.empty:
+    st.warning("No hay fechas con precios disponibles")
+    st.stop()
+
+# Calcular evolución de cartera modelo
+precios_relativos = precios / precios.iloc[0]
+valores_activos = precios_relativos * pesos
+valor_portafolio = valores_activos.sum(axis = 1)
+retorno_portafolio = (valor_portafolio/valor_portafolio.iloc[0] - 1) * 100
+
+# Gráfico de precios
+st.subheader("Precios de Cierre")
+st.line_chart(precios)
