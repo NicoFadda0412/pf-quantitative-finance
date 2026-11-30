@@ -15,7 +15,7 @@ entrada_tickers = st.sidebar.text_input("Tickers", value = "IVV,ILF,SOXX")
 # Separar tickers ingresados
 tickers = []
 for ticker in entrada_tickers:
-    ticker = tickers.strip().upper()
+    ticker = ticker.strip().upper()
     if ticker != "" and ticker not in tickers:
         tickers.append(ticker)
 
